@@ -1,35 +1,83 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState, useEffect } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const API_BASE = "http://localhost:5000"; // change if needed
+  const [message, setMessage] = useState("—");
+  const [connected, setConnected] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  // Check connection status when app loads
+  useEffect(() => {
+    async function checkStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/db/status`);
+        const data = await res.json();
+        setConnected(Boolean(data.connected));
+        setMessage(data.message || (data.connected ? "Connected" : "Disconnected"));
+      } catch {
+        setConnected(false);
+        setMessage("Failed to reach server");
+      }
+    }
+    checkStatus();
+  }, []);
+
+  // Open connection
+  async function openConnection() {
+    setBusy(true);
+    try {
+      const res = await fetch(`${API_BASE}/db/connect`, { method: "POST" });
+      const data = await res.json();
+      setMessage(data.message || "Connection opened");
+      setConnected(true);
+    } catch {
+      setMessage("Open failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Close connection
+  async function closeConnection() {
+    setBusy(true);
+    try {
+      const res = await fetch(`${API_BASE}/db/disconnect`, { method: "POST" });
+      const data = await res.json();
+      setMessage(data.message || "Connection closed");
+      setConnected(false);
+    } catch {
+      setMessage("Close failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Styling
+  const titleStyle = {
+    fontSize: 36,
+    fontWeight: 700,
+    color: connected ? "green" : "crimson",
+    textAlign: "center",
+    marginTop: 24,
+  };
+  const buttonRow = {
+    display: "flex",
+    gap: 16,
+    justifyContent: "center",
+    marginTop: 24,
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div style={{ padding: 24 }}>
+      <div style={titleStyle}>{message}</div>
+      <div style={buttonRow}>
+        <button onClick={closeConnection} disabled={busy || !connected}>
+          Close Connection
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+        <button onClick={openConnection} disabled={busy || connected}>
+          Open Connection
+        </button>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
-
-export default App
