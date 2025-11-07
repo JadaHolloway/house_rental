@@ -18,7 +18,7 @@ export default function ResidentHome() {
 
                 const res = await api.get('/res/home/13')
                 setResidentData(res.data[0])
-                console.log(res.data[0])
+                console.log("I just added this", res.data[0])
                 
             } catch (err) {
                 console.error("Error fetching resident data")

@@ -158,3 +158,23 @@ module.exports = {
     getResidentBalance,
     getMonthlyBills
 }
+
+
+
+const main = async () => {
+
+  try {
+
+    await getResPayInfo(10);
+
+  } catch (err) {
+
+    console.error(err)
+  }
+ 
+
+
+
+}
+
+main()
