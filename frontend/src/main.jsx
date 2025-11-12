@@ -1,10 +1,49 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { RouterProvider, createBrowserRouter, Navigate } from "react-router-dom";
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Import your layouts & pages manually
+import ResidentLayout from "./routes/resident/_layout.jsx";
+import ResidentHome from "./components/pages/Resident/ResidentHome.jsx";
+import ResidentPaymentPage from "./components/pages/Resident/PaymentPage.jsx";
+import Maintenance from "./components/pages/Resident/Maintenance.jsx";
+
+
+import MaintenanceLayout from "./routes/maintenance/_layout.jsx";
+import MaintenanceHome from "./components/pages/Maintenence/MaintenanceHome.jsx";
+import OpenJobPage from "./components/pages/Maintenence/OpenJobPage.jsx";
+import AssignedJobPage from "./components/pages/Maintenence/AssignedJobPage.jsx";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Navigate to="/resident" replace />,
+  },
+  {
+    path: "/resident",
+    element: <ResidentLayout />,
+    children: [
+      { index: true, element: <ResidentHome /> },
+      { path: "payments", element: <ResidentPaymentPage /> },
+      { path: "maintenance", element: <Maintenance /> },
+      
+    ],
+  },
+  {
+    path: "/maintenance",
+    element: <MaintenanceLayout />,
+    children: [
+      { index: true, element: <MaintenanceHome /> },
+      { path: "open", element: <OpenJobPage /> },
+      { path: "assigned", element: <AssignedJobPage /> },
+      
+    ],
+  }
+]);
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <RouterProvider router={router} />
+  </React.StrictMode>
+);

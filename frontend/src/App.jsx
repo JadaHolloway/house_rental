@@ -6,7 +6,6 @@ import ResidentPaymentPage from "./components/pages/Resident/PaymentPage";
 export default function App() {
 
   
-  const user = { name: "PM"}
   return (
     <div style={{ padding: 24 }}>
       <ResidentPaymentPage />

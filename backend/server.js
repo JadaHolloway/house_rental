@@ -3,7 +3,7 @@ const cors = require('cors');
 
 const propertyManagerRoutes = require('./routes/propertymanager.routes.js'); // 👈 import router
 const residentRoutes = require('./routes/resident.routes.js');
-
+const maintenanceRoutes = require('./routes/maintenance.routes.js')
 
 const app = express();
 app.use(cors({ origin: 'http://localhost:5173' }));
@@ -13,6 +13,7 @@ const port = 3000;
 // Mount the router
 app.use('/api', propertyManagerRoutes); // 👈 use it
 app.use('/api', residentRoutes); // Resident routes
+app.use('/api', maintenanceRoutes)
 
 // Central error handler
 app.use((err, req, res, next) => {

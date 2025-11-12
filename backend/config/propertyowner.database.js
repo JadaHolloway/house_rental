@@ -99,6 +99,7 @@ const deleteUser = async (id) => {
 
         console.log(userResult)
     } catch (err) {
+        
         await conn.rollback();
         console.error("Error: ", err)
         throw err

@@ -37,11 +37,11 @@ export default function PaymentHistory() {
                 <tbody>
                     {paymentHistory.map((payment) => (
                         <tr className="row" key={payment.id}>
-                            <td>{payment.payment_date.slice(0, 10)}</td>
-                            <td>{payment.bill_type}</td>
-                            <td>{payment.total_amount}</td>
-                            <td>{payment.amount_paid}</td>
-                            <td>{payment.outstanding}</td>
+                            <td key={`${payment.id}-${payment.payment_date}`}>{payment.payment_date.slice(0, 10)}</td>
+                            <td key={`${payment.id}-${payment.bill_type}`}>{payment.bill_type}</td>
+                            <td key={`${payment.id}-${payment.total_amount}`}>{payment.total_amount}</td>
+                            <td key={`${payment.id}-${payment.amount_paid}`}>{payment.amount_paid}</td>
+                            <td key={`${payment.id}-${payment.outstanding}`}>{payment.outstanding}</td>
                         </tr>
                     ))}
                 </tbody>
