@@ -1,7 +1,6 @@
-const  pool  = require('./database.js')
+const pool = require('./database.js')
 
 const getResidents = async () => {
-
     try {
         const [result] = await pool.query(`
             SELECT *
@@ -10,19 +9,15 @@ const getResidents = async () => {
             ON residents.user_id=users.user_id
         `)
         console.log(result)
-
         return result;
     } catch (err) {
         console.error("Error: ", err)
     }
-
-    
 }
 
-const getResident =  async (id) => {
+const getResident = async (id) => {
     const conn = await pool.getConnection();
     try {
-
         const [result] = await conn.query(`
             SELECT *
             FROM residents
@@ -42,8 +37,7 @@ const getResident =  async (id) => {
     }
 }
 
-const newResident =  async (userData, residentData) => {
-
+const newResident = async (userData, residentData) => {
     const conn = await pool.getConnection();
     try {
         await conn.beginTransaction();
@@ -55,8 +49,6 @@ const newResident =  async (userData, residentData) => {
         )
 
         const userId = userResult.insertId;
-        
-        //console.log(userResult);
 
         const [residentResult] = await conn.query(`
             INSERT into residents (user_id, unit_id, lease, is_insured, move_in_date, move_out_date)
@@ -78,15 +70,12 @@ const newResident =  async (userData, residentData) => {
     } finally {
         conn.release();
     }
-
 }
 
 const deleteUser = async (id) => {
-
     const conn = await pool.getConnection();
 
     try {
-
         await conn.beginTransaction();
 
         const [userResult] = await conn.query(`
@@ -99,7 +88,6 @@ const deleteUser = async (id) => {
 
         console.log(userResult)
     } catch (err) {
-        
         await conn.rollback();
         console.error("Error: ", err)
         throw err
@@ -108,12 +96,40 @@ const deleteUser = async (id) => {
     }
 }
 
+// ADD THIS FUNCTION
+const insertBill = async (billData) => {
+    const conn = await pool.getConnection();
+    
+    try {
+        await conn.beginTransaction();
+
+        const [result] = await conn.execute(
+            `INSERT INTO bills 
+             (unit_id, resident_id, bill_type, total_amount, due_date, date_issued, status)
+             VALUES (?, ?, ?, ?, ?, CURDATE(), 'unpaid')`,
+            [
+                billData.unit_id,
+                billData.resident_id,
+                billData.bill_type,
+                billData.total_amount,
+                billData.due_date
+            ]
+        );
+
+        await conn.commit();
+        return { billId: result.insertId };
+    } catch (err) {
+        await conn.rollback();
+        console.error("Error creating bill:", err);
+        throw err;
+    } finally {
+        conn.release();
+    }
+};
+
 module.exports = {
     getResidents,
     newResident,
-    deleteUser
+    deleteUser,
+    insertBill
 }
-
-
-
-

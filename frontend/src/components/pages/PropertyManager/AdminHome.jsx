@@ -10,12 +10,10 @@ export default function AdminHome() {
     const [newUsername, setNewUsername] = useState("")
     const [newLease, setNewLease] = useState("")
     
-
     useEffect(() => {
         console.log("Admin Mounted")
 
         const fetchResidents = async () => {
-
             try {
                 const response = await api.get("residents")
                 console.log(response.data)
@@ -27,6 +25,63 @@ export default function AdminHome() {
 
         fetchResidents()
     }, [])
+
+    // ADD THIS FUNCTION
+    const createBill = async (resident) => {
+        try {
+            // Validate resident has required fields
+            if (!resident.unit_id || !resident.resident_id) {
+                return alert("Missing unit_id or resident_id for this resident.");
+            }
+
+            // Get bill amount
+            const amountStr = window.prompt("Bill amount (e.g. 1550.00):");
+            if (!amountStr) return;
+            
+            const amount = parseFloat(amountStr);
+            if (isNaN(amount) || amount <= 0) {
+                return alert("Invalid amount. Please enter a positive number.");
+            }
+
+            // Get due date
+            const due = window.prompt("Due date (YYYY-MM-DD):");
+            if (!due) return;
+            
+            // Validate date format
+            const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!dateRegex.test(due)) {
+                return alert("Invalid date format. Please use YYYY-MM-DD.");
+            }
+
+            // Get bill type - must match enum values
+            const billType = window.prompt(
+                "Bill type:\n- rent\n- water\n- electric\n- maintenance\n- other", 
+                "rent"
+            )?.toLowerCase();
+            
+            const validTypes = ['rent', 'water', 'electric', 'maintenance', 'other'];
+            if (!billType || !validTypes.includes(billType)) {
+                return alert("Invalid bill type. Must be: rent, water, electric, maintenance, or other");
+            }
+
+            const payload = {
+                unit_id: resident.unit_id,
+                resident_id: resident.resident_id,
+                bill_type: billType,
+                total_amount: amount,
+                due_date: due
+            };
+
+            console.log("Creating bill with payload:", payload);
+            await api.post("pm/bills", payload);
+            alert(`Bill created successfully for ${resident.name}`);
+            
+        } catch (err) {
+            console.error("Error creating bill:", err);
+            const errorMsg = err.response?.data?.message || err.message || "Unknown error";
+            alert(`Failed to create bill: ${errorMsg}`);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -64,8 +119,8 @@ export default function AdminHome() {
             console.error("Error deleting user: ", err)
         }
     }
-    return (
 
+    return (
         <div> 
             Hello from AdminHome
             <div>
@@ -77,6 +132,10 @@ export default function AdminHome() {
                                 <p>Name {resident.name}</p>
                                 <p>Lease: {resident.lease}</p>
                                 <button onClick={(e) => handleDelete(e, resident.user_id)}>Delete</button>
+                                {/* ADD THIS BUTTON */}
+                                <button onClick={() => createBill(resident)} style={{ marginLeft: '8px' }}>
+                                    Create Bill
+                                </button>
                             </div>
                         )
                     })}
@@ -105,6 +164,5 @@ export default function AdminHome() {
                 </form>
             </div>
         </div>
-        
     )
 }

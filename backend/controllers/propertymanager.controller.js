@@ -2,7 +2,8 @@
 const {
   getResidents,
   newResident,
-  deleteUser
+  deleteUser,
+  insertBill  // ADD THIS IMPORT
 } = require('../config/propertyowner.database.js');
 
 // GET all residents
@@ -45,8 +46,44 @@ const removeUser = async (req, res) => {
   }
 };
 
+// ADD THIS FUNCTION
+// POST bill 
+const createBill = async (req, res) => {
+  const { unit_id, resident_id, bill_type, total_amount, due_date } = req.body;
+
+  try {
+    // Validation
+    if (!unit_id || !resident_id || !bill_type || !total_amount || !due_date) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+    
+    const validTypes = ['rent', 'water', 'electric', 'maintenance', 'other'];
+    if (!validTypes.includes(bill_type)) {
+      return res.status(400).json({ message: "Invalid bill_type" });
+    }
+
+    const billData = {
+      unit_id,
+      resident_id,
+      bill_type,
+      total_amount,
+      due_date
+    };
+
+    const result = await insertBill(billData);
+    res.status(201).json({ 
+      message: 'Bill created successfully',
+      bill_id: result.billId
+    });
+  } catch (err) {
+    console.error('Error in POST /pm/bills:', err);
+    res.status(500).json({ message: 'Error creating bill' });
+  }
+};
+
 module.exports = {
   getAllResidents,
   createResident,
-  removeUser
+  removeUser,
+  createBill  // ADD THIS EXPORT
 };
