@@ -14,6 +14,11 @@ import MaintenanceHome from "./components/pages/Maintenence/MaintenanceHome.jsx"
 import OpenJobPage from "./components/pages/Maintenence/OpenJobPage.jsx";
 import AssignedJobPage from "./components/pages/Maintenence/AssignedJobPage.jsx";
 
+
+import ManagerLayout from "./routes/PropertyManager/_layout.jsx";
+import AdminHome from "./components/pages/PropertyManager/AdminHome.jsx";
+import AdminMessages from "./components/pages/PropertyManager/AdminMessages.jsx";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -38,6 +43,15 @@ const router = createBrowserRouter([
       { path: "assigned", element: <AssignedJobPage /> },
       
     ],
+  },
+  {
+    path: "/manager",
+    element: <ManagerLayout />,
+    children: [
+      {index: true, element: <AdminHome />},
+      { path: "messages" , element: <AdminMessages />}
+    ]
+
   }
 ]);
 
