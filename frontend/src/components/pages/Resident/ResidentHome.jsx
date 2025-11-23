@@ -29,61 +29,6 @@ export default function ResidentHome() {
 
     }, [])
 
-    const handlePayment = async (bill) => {
-  try {
-    // Calculate amount remaining
-    const amountRemaining = bill.amount_remaining || bill.total_amount;
-    
-    // Prompt for payment amount
-    const amountStr = window.prompt(
-      `Bill Total: $${bill.total_amount}\nAmount Remaining: $${amountRemaining}\n\nEnter payment amount:`,
-      amountRemaining
-    );
-    
-    if (!amountStr) return;
-    
-    const amount = parseFloat(amountStr);
-    if (isNaN(amount) || amount <= 0) {
-      return alert("Invalid amount.");
-    }
-    
-    if (amount > amountRemaining) {
-      return alert(`Payment amount cannot exceed remaining balance of $${amountRemaining}`);
-    }
-
-    // Optional: prompt for payment method
-    const paymentMethod = window.prompt(
-      "Payment method (optional):",
-      "card"
-    );
-
-    // Optional: prompt for note
-    const note = window.prompt("Add a note (optional):");
-
-    const paymentData = {
-      bill_id: bill.bill_id,
-      resident_id: residentData.resident_id,
-      amount_paid: amount,
-      payment_method: paymentMethod || 'card',
-      note: note || null
-    };
-
-    const response = await api.post('/res/home/payments', paymentData);
-    
-    alert(
-      `Payment processed!\n` +
-      `New Status: ${response.data.bill_status}\n` +
-      `Remaining: $${response.data.amount_remaining.toFixed(2)}`
-    );
-    
-    
-  } catch (err) {
-    console.error("Error processing payment:", err);
-    const errorMsg = err.response?.data?.message || err.message || "Unknown error";
-    alert(`Payment failed: ${errorMsg}`);
-  }
-};
-
     const handleMaintenanceRequest = (e) => {
         e.preventDefault()
 
@@ -124,9 +69,6 @@ export default function ResidentHome() {
                 </ul>
             </nav>
 
-
-
-
             <div className="row"> 
                 <div className="service-card">
                     <h3>Make Payments</h3>
@@ -141,8 +83,6 @@ export default function ResidentHome() {
             </div>
             <div>
                 <h3>Amount Due {residentData.amount}</h3>
-                <button onClick={(e) => handlePayment(e)}>Pay Now</button>
-
             </div>
             
             <div>
