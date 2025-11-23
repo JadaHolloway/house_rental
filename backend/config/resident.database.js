@@ -146,35 +146,117 @@ const getMonthlyBills = async (residentId) => {
   } catch (err) {
     console.error("Error fetching monthly bills: ", err);
     throw err;
-  }
-
-  
+  } 
 }
+
+const processPayment = async (paymentData) => {
+  const conn = await pool.getConnection();
+  
+  try {
+    await conn.beginTransaction();
+
+    // 1. Get the bill details
+    const [bills] = await conn.execute(
+      `SELECT bill_id, resident_id, total_amount, status 
+       FROM bills 
+       WHERE bill_id = ?`,
+      [paymentData.bill_id]
+    );
+
+    if (bills.length === 0) {
+      throw new Error("Bill not found");
+    }
+
+    const bill = bills[0];
+
+    // Verify resident owns this bill
+    if (bill.resident_id !== paymentData.resident_id) {
+      throw new Error("Bill does not belong to this resident");
+    }
+
+    // 2. Calculate how much has been paid on this bill so far
+    const [paidSoFar] = await conn.execute(
+      `SELECT COALESCE(SUM(bp.amount_applied), 0) as total_paid 
+       FROM bill_payments bp
+       WHERE bp.bill_id = ?`,
+      [paymentData.bill_id]
+    );
+
+    const totalPaid = parseFloat(paidSoFar[0].total_paid);
+    const amountRemaining = bill.total_amount - totalPaid;
+
+    // Validate payment amount doesn't exceed remaining balance
+    if (paymentData.amount_paid > amountRemaining) {
+      throw new Error(
+        `Payment amount ($${paymentData.amount_paid}) exceeds remaining balance ($${amountRemaining.toFixed(2)})`
+      );
+    }
+
+    // 3. Insert into payments table
+    const [paymentResult] = await conn.execute(
+      `INSERT INTO payments (resident_id, amount_paid, payment_date, payment_method, note)
+       VALUES (?, ?, CURDATE(), ?, ?)`,
+      [
+        paymentData.resident_id,
+        paymentData.amount_paid,
+        paymentData.payment_method || 'card',
+        paymentData.note || null
+      ]
+    );
+
+    const paymentId = paymentResult.insertId;
+
+    // 4. Link payment to bill in bill_payments (junction table)
+    await conn.execute(
+      `INSERT INTO bill_payments (bill_id, payment_id, amount_applied)
+       VALUES (?, ?, ?)`,
+      [paymentData.bill_id, paymentId, paymentData.amount_paid]
+    );
+
+    // 5. Calculate new bill status
+    const newTotalPaid = totalPaid + paymentData.amount_paid;
+    const newAmountRemaining = bill.total_amount - newTotalPaid;
+    
+    let newStatus;
+    if (newAmountRemaining === 0) {
+      newStatus = 'paid';
+    } else if (newTotalPaid > 0) {
+      newStatus = 'partial';
+    } else {
+      newStatus = 'unpaid';
+    }
+
+    // 6. Update bill status
+    await conn.execute(
+      `UPDATE bills 
+       SET status = ? 
+       WHERE bill_id = ?`,
+      [newStatus, paymentData.bill_id]
+    );
+
+    await conn.commit();
+
+    return {
+      payment_id: paymentId,
+      bill_status: newStatus,
+      amount_remaining: newAmountRemaining
+    };
+
+  } catch (err) {
+    await conn.rollback();
+    console.error("Error processing payment:", err);
+    throw err;
+  } finally {
+    conn.release();
+  }
+};
+
 
 module.exports = {
     getResPayInfo,
     submitMaintenanceRequest,
     getPaymentHistoryByResidentId,
     getResidentBalance,
-    getMonthlyBills
+    getMonthlyBills,
+    processPayment
 }
-
-
-
-const main = async () => {
-
-  try {
-
-    await getResPayInfo(10);
-
-  } catch (err) {
-
-    console.error(err)
-  }
- 
-
-
-
-}
-
-main()

@@ -4,7 +4,8 @@ const {
   submitMaintenanceRequest,
   getPaymentHistoryByResidentId,
   getResidentBalance,
-  getMonthlyBills
+  getMonthlyBills,
+  processPayment
 } = require('../config/resident.database.js');
 
 // GET resident payment & home info
@@ -80,10 +81,56 @@ const getMonthlyBillsController = async (req, res) => {
     res.status(500).json({ message: "Error fetching monthly bills" });
   }
 }
+
+const processPaymentController = async (req, res) => {
+  const { bill_id, resident_id, amount_paid, payment_method, note } = req.body;
+  
+  try {
+    // Validation
+    if (!bill_id || !resident_id || !amount_paid) {
+      return res.status(400).json({ message: "Missing required fields" });
+    }
+    
+    if (amount_paid <= 0) {
+      return res.status(400).json({ message: "Payment amount must be positive" });
+    }
+
+    const paymentData = {
+      bill_id,
+      resident_id,
+      amount_paid,
+      payment_method: payment_method || 'card',
+      note: note || null
+    };
+
+    const result = await processPayment(paymentData);  // Call database function
+    
+    res.status(201).json({
+      message: "Payment processed successfully",
+      payment_id: result.payment_id,
+      bill_status: result.bill_status,
+      amount_remaining: result.amount_remaining
+    });
+    
+  } catch (err) {
+    console.error("Error making payment:", err);
+    
+    if (err.message.includes("not found")) {
+      return res.status(404).json({ message: err.message });
+    }
+    if (err.message.includes("exceeds") || err.message.includes("belong")) {
+      return res.status(400).json({ message: err.message });
+    }
+    
+    res.status(500).json({ message: "Error processing payment" });
+  }
+};
+
 module.exports = {
   getResidentHome,
   createMaintenanceRequest,
   getResPaymentHistory,
   getResidentOutstandingBalance,
-  getMonthlyBillsController
+  getMonthlyBillsController,
+  processPaymentController
 };
