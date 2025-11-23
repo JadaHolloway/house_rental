@@ -7,9 +7,6 @@ export default function ResidentHome() {
 
     const [residentData, setResidentData] = useState({});
 
-    const [maintenanceRequestNotes, setMaintenanceRequestNotes] = useState("");
-    const [maintenanceRequestUrgency, setMaintenanceRequestUrgency] = useState("");
-
     useEffect(() => {
 
         const fetchResidentData = async () => {
@@ -28,33 +25,6 @@ export default function ResidentHome() {
         fetchResidentData();
 
     }, [])
-
-    const handleMaintenanceRequest = (e) => {
-        e.preventDefault()
-
-        const submitRequest = async () => {
-            try {
-
-                const residentRequestData = {
-                    resident_id: residentData.resident_id,
-                    unit_id: residentData.unit_id
-                }
-
-                const requestData = {
-                    urgency: maintenanceRequestUrgency,
-                    notes: maintenanceRequestNotes
-                }
-
-                await api.post('/res/home/maintenance-request', { residentRequestData: residentRequestData, requestData: requestData })
-
-
-            } catch (err) {
-                console.error("Error submitting maintenance request:", err)
-            }
-        }
-
-        submitRequest();
-    }
 
     return (
         <div className="container">
@@ -83,24 +53,6 @@ export default function ResidentHome() {
             </div>
             <div>
                 <h3>Amount Due {residentData.amount}</h3>
-            </div>
-            
-            <div>
-                <h3>Submit Maintenance Request</h3>
-                <form onSubmit={(e) => handleMaintenanceRequest(e)}>
-                    <textarea placeholder="Describe the issue" value={maintenanceRequestNotes} 
-                        onChange={(e) => setMaintenanceRequestNotes(e.target.value)} required
-                    />
-                    <select value={maintenanceRequestUrgency} onChange={(e) => setMaintenanceRequestUrgency(e.target.value)} required>
-                        <option value="">Select Urgency</option>
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                    <button type="submit">Submit Request</button>
-                </form>
- 
-
             </div>
             
         </div>
