@@ -85,5 +85,5 @@ module.exports = {
   getAllResidents,
   createResident,
   removeUser,
-  createBill  // ADD THIS EXPORT
+  createBill 
 };

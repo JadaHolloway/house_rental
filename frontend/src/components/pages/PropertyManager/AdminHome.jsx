@@ -26,7 +26,7 @@ export default function AdminHome() {
         fetchResidents()
     }, [])
 
-    // ADD THIS FUNCTION
+  
     const createBill = async (resident) => {
         try {
             // Validate resident has required fields
