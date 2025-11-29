@@ -4,18 +4,18 @@ const db = require('../db');
 
 exports.signup = async (req, res) => {
   try {
-    const { username, password, email, name } = req.body;
+    const { username, password, email, name, phone_number } = req.body;
 
     // Hash password
     const hash = await bcrypt.hash(password, 10);
 
-    // Insert into DB
+    // insert new user into the db as default resident role
     await db.execute(
-      'INSERT INTO users (username, password_hash, email, name, date_joined) VALUES (?, ?, ?, ?, NOW())',
-      [username, hash, email, name]
+      'INSERT INTO users (username, password_hash, email, name, phone_number, date_joined, role_id) VALUES (?, ?, ?, ?, ?, NOW(), 3)',
+      [username, hash, email, name, phone_number]
     );
 
-    res.status(201).json({ message: 'User created' });
+    res.status(201).json({ message: 'User created successfully' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
@@ -33,7 +33,12 @@ exports.login = async (req, res) => {
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const token = jwt.sign({ userId: user.user_id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    // Include role_id in JWT payload
+    const token = jwt.sign(
+      { userId: user.user_id, username: user.username, roleId: user.role_id },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
 
     res.json({ token });
   } catch (err) {
