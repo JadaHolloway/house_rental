@@ -2,23 +2,40 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
 
+async function getStatusId(statusName) {
+  const [rows] = await db.execute(
+    "SELECT status_id FROM statuses WHERE status_value = ?",
+    [statusName]
+  );
+  if (!rows.length) throw new Error(`Status "${statusName}" not found`);
+  return rows[0].status_id;
+}
+
 exports.signup = async (req, res) => {
   try {
     const { username, password, email, name, phone_number } = req.body;
 
-    // Hash password
+    // Hash the password
     const hash = await bcrypt.hash(password, 10);
 
-    // insert new user into the db as default resident role
+    // Default role_id for new users = Resident (3)
+    const defaultRoleId = 3;
+
+    // Default status = 'active'
+    const statusId = await getStatusId("active");
+
+    // Insert user
     await db.execute(
-      'INSERT INTO users (username, password_hash, email, name, phone_number, date_joined, role_id) VALUES (?, ?, ?, ?, ?, NOW(), 3)',
-      [username, hash, email, name, phone_number]
+      `INSERT INTO users 
+        (username, password_hash, email, name, phone_number, date_joined, role_id, status_id)
+       VALUES (?, ?, ?, ?, ?, NOW(), ?, ?)`,
+      [username, hash, email, name, phone_number, defaultRoleId, statusId]
     );
 
-    res.status(201).json({ message: 'User created successfully' });
+    res.status(201).json({ message: "User created successfully" });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Server error' });
+    res.status(500).json({ message: err.message || "Server error" });
   }
 };
 
