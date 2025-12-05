@@ -4,11 +4,9 @@ const getMonthlyProfit = async (year, month) => {
   const conn = await pool.getConnection();
 
   try {
-    // Normalize year/month to a YYYY-MM-01 string
     const m = String(month).padStart(2, "0");
     const startOfMonth = `${year}-${m}-01`;
 
-    // Compute start of next month
     let nextYear = year;
     let nextMonth = month + 1;
     if (nextMonth === 13) {

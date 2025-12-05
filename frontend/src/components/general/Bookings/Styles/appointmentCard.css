@@ -1,0 +1,58 @@
+.appointment-card {
+  border-radius: 0.5rem;
+  background-color: #f9fafb;
+  padding: 0.3rem 0.45rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.8rem;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.appointment-card--cancelled {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  opacity: 0.85;
+}
+
+.appointment-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.appointment-card__type {
+  font-weight: 600;
+}
+
+.appointment-card__time {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.appointment-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #4b5563;
+}
+
+.appointment-card__date {
+  font-weight: 500;
+}
+
+.appointment-card__status {
+  padding: 0.05rem 0.3rem;
+  border-radius: 999px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.7rem;
+}
+
+.appointment-card__notes {
+  font-size: 0.75rem;
+  color: #4b5563;
+  margin: 0.1rem 0 0;
+}

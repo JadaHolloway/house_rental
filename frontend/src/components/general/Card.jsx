@@ -1,4 +1,3 @@
-// src/components/GenericCard.jsx
 import React from "react";
 
 export default function GenericCard({ data, buttonPurpose, clickFunction, seekId }) {
@@ -24,12 +23,10 @@ export default function GenericCard({ data, buttonPurpose, clickFunction, seekId
       }}
       className="generic-card"
     >
-      {/* Title (if present) */}
       <h3 style={{ marginBottom: "0.75rem", color: "#333" }}>
         {data.category || data.title || "Item"}
       </h3>
 
-      {/* Render all key-value pairs dynamically */}
       <ul style={{ listStyle: "none", padding: 0 }}>
         {Object.entries(data).map(([key, value]) => {
           if (value === null || value === undefined || value === "")

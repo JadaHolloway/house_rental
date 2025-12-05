@@ -1,13 +1,11 @@
 const pool = require("../database");
 
-// CLOCK IN
 const clockIn = async (workerId, notes = null) => {
   const conn = await pool.getConnection();
 
   try {
     await conn.beginTransaction();
 
-    // Make sure worker doesn't already have an open time entry
     const [openRows] = await conn.query(
       `
       SELECT time_entry_id
@@ -48,7 +46,6 @@ const clockIn = async (workerId, notes = null) => {
   }
 };
 
-// CLOCK OUT
 const clockOut = async (workerId, breakMinutes = 0) => {
   const conn = await pool.getConnection();
 
@@ -102,8 +99,6 @@ const getTimesheetForWorker = async (workerId, startDate, endDate) => {
   const conn = await pool.getConnection();
 
   try {
-    // Expect startDate / endDate as 'YYYY-MM-DD'
-    // We’ll treat it as:  startDate <= clock_in < endDate
     const [rows] = await conn.query(
       `
       SELECT 
@@ -128,7 +123,6 @@ const getTimesheetForWorker = async (workerId, startDate, endDate) => {
       [workerId, startDate, endDate]
     );
 
-    // Map into a cleaner shape and compute hours
     const entries = rows.map((r) => {
       const hoursWorked = r.minutes_worked / 60;
       return {
@@ -180,8 +174,6 @@ const main = async () => {
   try {
     const workerId = 3;
 
-    // Example: week of 2025-10-06 (Mon) through 2025-10-12 (Sun)
-    // We use endDate as "next day" to make it < endDate
     const startDate = "2025-10-06";
     const endDate = "2025-10-13";
 

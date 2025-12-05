@@ -9,28 +9,31 @@ const SignupPage = () => {
     password: "",
     email: "",
     name: "",
-    phone_number: ""
+    phone_number: "",
   });
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
+    setError("");
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Make sure the URL matches your backend route
       await api.post("/auth/signup", formData);
       alert("Signup successful! Please log in.");
       navigate("/login");
     } catch (err) {
       console.error("Signup error:", err.response?.data || err.message);
-      alert(err.response?.data?.message || "Error signing up");
+      setError(err.response?.data?.message || "Error signing up");
     }
   };
+
   return (
     <div className="auth-container">
       <h2>Sign Up</h2>
+      {error && <p style={{ color: "red" }}>{error}</p>}
       <form onSubmit={handleSubmit}>
         <input
           type="text"

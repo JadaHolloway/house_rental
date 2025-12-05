@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
-import CardLibrary from "../../general/CardLibrary";
-import { sampleMaintenanceRequests } from "./data/sampleMaintenanceRequest";
-import api from "../../../api";
+import CardLibrary from "../../../general/CardLibrary";
+import { sampleMaintenanceRequests } from "../data/sampleMaintenanceRequest";
+import api from "../../../../api";
 
 export default React.memo(function OpenJobPage() {
 

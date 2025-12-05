@@ -43,8 +43,8 @@ const allAssignedJobsController = async (req, res) => {
 
 
 const pickupRequestController = async (req, res) => {
-  const { request_id } = req.params;     // from URL
-  const { worker_id } = req.body;        // from request body
+  const { request_id } = req.params;    
+  const { worker_id } = req.body;       
 
   try {
     const result = await pickupRequestQuery(worker_id, request_id);
@@ -61,8 +61,8 @@ const pickupRequestController = async (req, res) => {
 };
 
 const completeRequestController = async (req, res) => {
-  const { request_id } = req.params;   // from URL
-  const { worker_id } = req.body;      // from request body
+  const { request_id } = req.params;  
+  const { worker_id } = req.body;     
 
   try {
     const result = await completeRequestQuery(worker_id, request_id);

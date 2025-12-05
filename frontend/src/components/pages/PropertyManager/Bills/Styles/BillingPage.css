@@ -1,0 +1,87 @@
+.pm-billing-page {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+.pm-billing-header {
+  margin-bottom: 1rem;
+}
+
+.pm-billing-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.pm-billing-subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.pm-billing-alert {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.pm-billing-alert--error {
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.pm-billing-alert--success {
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.pm-billing-form {
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pm-billing-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.pm-billing-form__label {
+  font-weight: 500;
+}
+
+.pm-billing-form input,
+.pm-billing-form select {
+  border-radius: 0.375rem;
+  border: 1px solid #d1d5db;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.pm-billing-form__submit {
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  border: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  background-color: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.pm-billing-form__submit:disabled {
+  opacity: 0.7;
+  cursor: default;
+}

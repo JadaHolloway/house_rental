@@ -1,4 +1,3 @@
-// src/components/CardLibrary.jsx
 import React from "react";
 import GenericCard from "./Card";
 export default function CardLibrary({ items , title = "Items", buttonPurpose, clickFunction, seekId }) {

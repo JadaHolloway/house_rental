@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { jwtDecode } from "jwt-decode"; // FIX: Use named import for v4+
 import api from "../../../api.js";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false); // UX: Add loading state
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -17,14 +16,17 @@ const LoginPage = () => {
 
     try {
       const res = await api.post("/auth/login", { username, password });
-      const token = res.data.token;
-      const decoded = jwtDecode(token); // FIX: Use the named function
 
-      // 1. Determine the role string based on ID
+      console.log("Login response:", res.data);
+
+      const { token, userId, roleId, residentId } = res.data;
+
+      const numericRoleId = Number(roleId);
+
       let role = "";
-      let targetPath = "/resident"; // Default path
+      let targetPath = "/resident";
 
-      switch (decoded.roleId) {
+      switch (numericRoleId) {
         case 1:
           role = "Property Manager";
           targetPath = "/manager";
@@ -34,25 +36,29 @@ const LoginPage = () => {
           targetPath = "/maintenance";
           break;
         case 3:
-          role = "Resident";
-          targetPath = "/resident";
-          break;
         default:
           role = "Resident";
           targetPath = "/resident";
+          break;
       }
 
-      // 2. SAVE to localStorage BEFORE navigating
       localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
+      localStorage.setItem("role", role);               
+      localStorage.setItem("userId", String(userId));
 
-      // 3. Navigate after storage is set
+      if (residentId) {
+        localStorage.setItem("residentId", String(residentId));
+      } else {
+        localStorage.removeItem("residentId");
+      }
+
+      setLoading(false); 
+
       navigate(targetPath);
-      
     } catch (err) {
-      console.error(err);
+      console.error("Login error:", err);
       setError(err.response?.data?.message || "Login failed");
-      setLoading(false); // Only stop loading on error (success unmounts component)
+      setLoading(false); 
     }
   };
 
@@ -80,7 +86,7 @@ const LoginPage = () => {
         </button>
       </form>
       <p>
-        Don't have an account? <Link to="/signup">Sign up</Link>
+        Dont have an account? <Link to="/signup">Sign up</Link>
       </p>
     </div>
   );

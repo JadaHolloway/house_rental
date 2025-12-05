@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import api from "../../../api";
 
 import Priority from "./subComponents/MaintenanceFieldsets/Priority";
@@ -9,74 +9,101 @@ import AccessInstructions from "./subComponents/MaintenanceFieldsets/AccessInstr
 import EntrancePermission from "./subComponents/MaintenanceFieldsets/EntrancePermission";
 import Attachment from "./subComponents/MaintenanceFieldsets/Attachment";
 
-export default React.memo(function MaintenancePage( {} ) {
+export default React.memo(function MaintenancePage() {
+  const [residentData, setResidentData] = useState(null);
+  const [maintenanceRequestNotes, setMaintenanceRequestNotes] = useState("");
+  const [maintenanceRequestUrgency, setMaintenanceRequestUrgency] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-    const [residentData, setResidentData] = useState({});
-    const [maintenanceRequestNotes, setMaintenanceRequestNotes] = useState("");
-    const [maintenanceRequestUrgency, setMaintenanceRequestUrgency] = useState("");
-    
-    useEffect(() => {
-        const fetchResidentData = async () => {
-            try {
-                const res = await api.get('/res/home/13')
-                setResidentData(res.data[0])
-                console.log(res.data[0])
-            } catch (err) {
-                console.error("Error fetching resident data")
-            }
+  useEffect(() => {
+    const fetchResidentData = async () => {
+      try {
+        const residentId = localStorage.getItem("residentId");
+        console.log("MaintenancePage: residentId from localStorage =", residentId);
+
+        if (!residentId) {
+          setError("No resident id found. Please log in again.");
+          setLoading(false);
+          return;
         }
 
-        fetchResidentData();
-    }, [])
+        const res = await api.get(`/res/home/${residentId}`);
+        console.log("MaintenancePage: /res/home response =", res.data);
 
-    const handleMaintenanceRequest = (e) => {
-        e.preventDefault()
-
-        const submitRequest = async () => {
-            try {
-
-                const residentRequestData = {
-                    resident_id: residentData.resident_id,
-                    unit_id: residentData.unit_id
-                }
-
-                const requestData = {
-                    urgency: maintenanceRequestUrgency,
-                    notes: maintenanceRequestNotes
-                }
-
-                await api.post('/res/home/maintenance-request', { residentRequestData: residentRequestData, requestData: requestData })
-
-                alert("Maintenance request submitted successfully!");
-                
-                // Clear form
-                setMaintenanceRequestNotes("");
-                setMaintenanceRequestUrgency("");
-
-            } catch (err) {
-                console.error("Error submitting maintenance request:", err)
-                alert("Failed to submit maintenance request.");
-            }
+        if (!res.data || res.data.length === 0) {
+          setError("No resident data found for this account.");
+        } else {
+          setResidentData(res.data[0]);
         }
+      } catch (err) {
+        console.error("Error fetching resident data", err);
+        setError("Error fetching resident data.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-        submitRequest();
+    fetchResidentData();
+  }, []);
+
+  const handleMaintenanceRequest = async (e) => {
+    e.preventDefault();
+
+    if (!residentData) {
+      alert("Resident data not loaded yet. Please wait or refresh.");
+      return;
     }
 
-    return (
-        <div>
-            <h3>Submit Maintenance Request</h3>
-            <form onSubmit={(e) => handleMaintenanceRequest(e)}>
+    try {
+      const residentRequestData = {
+        resident_id: residentData.resident_id,
+        unit_id: residentData.unit_id,
+      };
 
-                <Priority />
-                <Category />
-                <Location />
-                <Description />
-                <AccessInstructions />
-                <EntrancePermission />
-                <Attachment />
-                
-                <button type="submit">Submit Request</button>
-            </form>
-        </div>
-    )
-})
+      const requestData = {
+        urgency: maintenanceRequestUrgency,
+        notes: maintenanceRequestNotes,
+      };
+
+      await api.post("/res/home/maintenance-request", {
+        residentRequestData,
+        requestData,
+      });
+
+      alert("Maintenance request submitted successfully!");
+
+      setMaintenanceRequestNotes("");
+      setMaintenanceRequestUrgency("");
+    } catch (err) {
+      console.error("Error submitting maintenance request:", err);
+      alert("Failed to submit maintenance request.");
+    }
+  };
+
+  if (loading) {
+    return <p>Loading maintenance form...</p>;
+  }
+
+  if (error) {
+    return <p style={{ color: "red" }}>{error}</p>;
+  }
+
+  return (
+    <div>
+      <h3>Submit Maintenance Request</h3>
+      <form onSubmit={handleMaintenanceRequest}>
+        
+        <Priority />
+        <Category />
+        <Location />
+        <Description />
+        <AccessInstructions />
+        <EntrancePermission />
+        <Attachment />
+
+        <button type="submit">Submit Request</button>
+      </form>
+    </div>
+  );
+});
