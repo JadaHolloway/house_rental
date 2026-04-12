@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const authenticateToken = require('../middleware/authMiddleware.js'); // currently unused but fine
+const authenticateToken = require('../middleware/authMiddleware.js');
 
 const {
   getAllResidents,
